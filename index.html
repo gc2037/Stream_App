@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10110f" />
+    <meta
+      name="description"
+      content="A simple, all-in-one streaming studio for your games, apps, and camera."
+    />
+    <link rel="icon" href="data:," />
+    <title>Sidecast — your streaming studio</title>
+    <style>
+:root {
+  color-scheme: dark;
+  --bg: #10110f;
+  --panel: #171815;
+  --panel-soft: #1b1c19;
+  --line: #292a26;
+  --muted: #8d8e86;
+  --soft: #b6b7ae;
+  --text: #f1f1e9;
+  --lime: #d3f36b;
+  --lime-dark: #b5d94c;
+  --coral: #ff7468;
+  font-family: "DM Sans", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+button, input { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.app-shell { min-height: 100vh; }
+
+.topbar {
+  height: 68px; padding: 0 5.2%; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #252622; background: rgba(16, 17, 15, .95);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font: 700 20px "Space Grotesk", sans-serif; letter-spacing: -.8px; }
+.brand-mark { width: 29px; height: 29px; color: var(--lime); }
+.brand-mark svg { width: 100%; height: 100%; }
+.topbar-center { display: flex; gap: 9px; align-items: center; margin-left: 35px; color: #b6b7ae; font-size: 12px; }
+.studio-dot { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 9px #d3f36b66; }
+.profile-button { display: flex; align-items: center; gap: 9px; padding: 5px 0; border: 0; background: transparent; color: var(--soft); cursor: pointer; font-size: 12px; }
+.profile-button > svg { width: 14px; fill: none; stroke: #777970; stroke-width: 1.5; }
+.avatar { width: 30px; height: 30px; display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: #39432b; color: #d8f385; font: 600 12px "Space Grotesk", sans-serif; }
+
+.workspace { width: min(1280px, 90%); margin: 0 auto; padding: 42px 0 38px; display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 31px; align-items: start; }
+.studio-column { min-width: 0; }
+.page-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 23px; }
+.eyebrow { margin: 0 0 10px; color: var(--lime); font-size: 9px; font-weight: 700; letter-spacing: 1.55px; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 7px; font: 600 clamp(24px, 3vw, 32px)/1.15 "Space Grotesk", sans-serif; letter-spacing: -1.1px; }
+.heading-copy { margin: 0; color: var(--muted); font-size: 12px; }
+.live-pill { min-width: 80px; display: flex; justify-content: center; align-items: center; gap: 7px; margin-bottom: 3px; padding: 7px 10px; border: 1px solid #33342f; border-radius: 5px; color: #a5a69e; font-size: 9px; font-weight: 700; letter-spacing: .75px; }
+.live-pill > span:first-child { width: 6px; height: 6px; border-radius: 50%; background: #66675f; }
+.live-pill.is-live { color: #ff8a7e; border-color: #5b332f; background: #251816; }
+.live-pill.is-live > span:first-child { background: var(--coral); box-shadow: 0 0 8px #ff746866; animation: pulse 1.7s infinite; }
+
+.preview-card { overflow: hidden; border: 1px solid #34352f; border-radius: 9px; background: #141512; box-shadow: 0 16px 48px #00000020; }
+.preview-toolbar { height: 40px; padding: 0 13px; display: flex; align-items: center; justify-content: space-between; background: #1b1c18; border-bottom: 1px solid #292a25; }
+.preview-label { display: flex; align-items: center; gap: 8px; color: #c3c4bb; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.preview-indicator { width: 6px; height: 6px; background: var(--lime); border-radius: 2px; }
+.preview-actions { display: flex; gap: 4px; }
+.icon-button, .more-button { width: 27px; height: 27px; border: 0; border-radius: 4px; background: transparent; color: #85867e; display: grid; place-items: center; cursor: pointer; }
+.icon-button:hover, .more-button:hover { background: #30312b; color: var(--text); }
+.icon-button svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.preview-stage { position: relative; aspect-ratio: 16 / 8.15; min-height: 240px; overflow: hidden; background: #171d17; }
+.scene-art { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #182520 0%, #31443a 42%, #758464 100%); }
+.scene-sun { position: absolute; width: 18%; aspect-ratio: 1; border-radius: 50%; background: #d5cc9b; opacity: .8; left: 60%; top: 17%; box-shadow: 0 0 50px #d5cc9b5e; }
+.scene-ridge { position: absolute; left: -6%; width: 112%; border-radius: 48% 52% 0 0 / 24% 27% 0 0; }
+.ridge-back { top: 36%; height: 80%; transform: rotate(-4deg); background: linear-gradient(145deg, #425546, #253830 70%); }
+.ridge-front { top: 55%; left: 23%; width: 100%; height: 70%; transform: rotate(5deg); background: linear-gradient(160deg, #78805e, #3e4c3a 75%); }
+.scene-grid { position: absolute; inset: 45% 0 0; opacity: .13; background-image: linear-gradient(#d7dfba 1px, transparent 1px), linear-gradient(90deg, #d7dfba 1px, transparent 1px); background-size: 42px 30px; transform: perspective(90px) rotateX(27deg) scale(1.7); transform-origin: bottom; mask-image: linear-gradient(transparent, black); }
+.game-ui { position: absolute; z-index: 1; display: flex; align-items: center; color: #f1efd9; font: 600 8px "DM Sans", sans-serif; letter-spacing: 1.1px; text-shadow: 0 1px 5px #000; }
+.game-ui-top { top: 7%; left: 5%; right: 5%; gap: 9px; }
+.game-mini-mark { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #e8ebd3a6; border-radius: 50%; font: 600 12px "Space Grotesk"; }
+.game-health { display: flex; gap: 3px; margin-left: auto; }
+.game-health i { width: 11px; height: 5px; background: #e48668; border-radius: 3px; }
+.game-health i:last-child { background: #e4866866; }
+.game-title { position: absolute; z-index: 1; top: 36%; left: 10%; display: flex; flex-direction: column; color: #f1efd9; text-shadow: 0 3px 14px #0008; }
+.game-title span { font: 500 9px "DM Sans"; letter-spacing: 5px; }
+.game-title strong { margin-top: -1px; font: 600 clamp(30px, 5vw, 54px)/1 "Space Grotesk"; letter-spacing: -3px; }
+.game-title small { margin-top: 13px; font-size: 7px; letter-spacing: 2px; color: #e1e4ce; }
+.game-ui-bottom { bottom: 6%; left: 5%; right: 5%; justify-content: space-between; font-size: 7px; color: #dfdfcf; }
+.camera-video { position: absolute; z-index: 1; width: 100%; height: 100%; inset: 0; object-fit: cover; background: #111; }
+.preview-overlay { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 13px 15px 12px; background: linear-gradient(180deg, #080a0880 0%, transparent 25%, transparent 68%, #080a0880 100%); pointer-events: none; }
+.preview-status { display: flex; align-items: center; gap: 6px; width: max-content; padding: 5px 7px; border: 1px solid #ffffff20; border-radius: 3px; background: #12130f77; color: #f3f2e9; font-size: 8px; font-weight: 700; letter-spacing: .8px; }
+.status-spark { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+.preview-status.live-status .status-spark { background: var(--coral); }
+.preview-bottom { display: flex; justify-content: space-between; align-items: center; }
+.creator-tag { display: flex; align-items: center; gap: 8px; }
+.avatar-small { width: 25px; height: 25px; border: 1px solid #c9ee7a66; }
+.creator-tag > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.creator-tag strong { font-size: 10px; font-weight: 600; }
+.creator-tag small { color: #e4e6dc9c; font-size: 7px; letter-spacing: .7px; }
+.resolution-tag { padding: 4px 5px; border: 1px solid #ffffff33; border-radius: 3px; color: #e4e6dc; font-size: 7px; font-weight: 700; }
+.preview-empty, .connecting-overlay { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px; background: #131510eF; text-align: center; }
+.preview-empty[hidden], .connecting-overlay[hidden] { display: none; }
+.empty-icon { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 2px; border: 1px solid #45483c; border-radius: 13px; background: #20231a; color: var(--lime); }
+.empty-icon svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.preview-empty strong, .connecting-overlay strong { font: 600 15px "Space Grotesk"; }
+.preview-empty > span:not(.empty-icon), .connecting-overlay > span:last-child { max-width: 290px; color: #a5a69d; font-size: 11px; line-height: 1.55; }
+.text-button { margin-top: 2px; border: 0; background: transparent; color: var(--lime); font-size: 11px; font-weight: 700; cursor: pointer; }
+.text-button span { margin-left: 5px; }
+.connection-spinner { width: 24px; height: 24px; border: 2px solid #596046; border-top-color: var(--lime); border-radius: 50%; animation: spin 1s linear infinite; }
+.preview-footer { height: 34px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #292a25; color: #8e9086; font-size: 9px; }
+.preview-footer-left { display: flex; align-items: center; gap: 7px; }
+.quality-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+.footer-divider { height: 10px; width: 1px; margin: 0 2px; background: #3b3c36; }
+kbd { padding: 2px 4px; border: 1px solid #3c3d37; border-radius: 3px; background: #20211d; color: #a8a99f; font: 9px "DM Sans"; }
+.preview-hint { display: flex; align-items: center; gap: 3px; }
+
+.control-section { margin-top: 28px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 14px; }
+.section-heading h2, .audience-heading h2 { margin: 0 0 4px; font: 600 17px "Space Grotesk"; letter-spacing: -.4px; }
+.section-heading p, .audience-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+.reset-button { border: 0; background: transparent; color: #92938b; font-size: 10px; cursor: pointer; }
+.reset-button:hover { color: var(--lime); }
+.source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.source-card { min-width: 0; min-height: 67px; padding: 11px 10px; display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid #30312c; border-radius: 6px; background: #181916; cursor: pointer; transition: background .16s, border-color .16s; }
+.source-card:hover { border-color: #535648; background: #1d1e1a; }
+.source-card.is-active { border-color: #718442; background: #1e2418; }
+.source-icon { width: 30px; height: 30px; display: grid; place-items: center; flex: none; border-radius: 6px; }
+.source-icon svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.source-icon-screen { background: #242d22; color: #d0ed78; }
+.source-icon-camera { background: #2b2520; color: #e6b07d; }
+.source-icon-mic { background: #252330; color: #b7a4ec; }
+.source-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.source-text strong { overflow: hidden; color: #e6e7df; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.source-text small { overflow: hidden; color: #85867e; font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+.source-chevron { margin-left: auto; color: #85867e; font-size: 12px; }
+.source-toggle { width: 24px; height: 14px; margin-left: auto; padding: 2px; flex: none; border-radius: 10px; background: #3a3b35; transition: background .15s; }
+.source-toggle i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #b1b2aa; transition: transform .15s; }
+.source-toggle.is-on { background: #93b741; }
+.source-toggle.is-on i { transform: translateX(10px); background: #f5f8eb; }
+.compat-note { margin-top: 9px; padding: 9px 11px; border: 1px solid #524233; border-radius: 5px; background: #211b15; color: #d2b798; font-size: 10px; line-height: 1.5; }
+.compat-note:not([hidden]) { display: block; }
+.studio-actions { margin-top: 17px; display: flex; align-items: center; gap: 17px; }
+.go-live-button { min-width: 148px; height: 42px; padding: 0 13px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 5px; background: var(--lime); color: #1a1e10; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 15px #d3f36b15; transition: background .15s, transform .15s; }
+.go-live-button:hover { background: #e1ff89; transform: translateY(-1px); }
+.go-live-button kbd { margin-left: auto; border-color: #78903e; background: #c5e65e; color: #485329; }
+.go-live-button.is-live { background: #f3786d; color: #21110f; }
+.go-live-button.is-live kbd { display: none; }
+.go-live-icon { width: 13px; height: 13px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; }
+.go-live-icon i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.go-live-button.is-live .go-live-icon { border-radius: 3px; }
+.go-live-button.is-live .go-live-icon i { width: 5px; height: 5px; border-radius: 1px; }
+.audience-note { display: flex; align-items: center; gap: 9px; color: var(--soft); }
+.audience-icon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #363731; border-radius: 50%; color: var(--lime); font-size: 15px; }
+.audience-note > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.audience-note strong { font-size: 10px; font-weight: 600; }
+.audience-note small { color: #85867e; font-size: 9px; }
+
+.right-column { min-width: 0; }
+.invite-card { overflow: hidden; padding: 18px; border: 1px solid #424636; border-radius: 8px; background: radial-gradient(ellipse at 86% 0%, #d3f36b16, transparent 45%), linear-gradient(140deg, #20231b, #191a16 72%); }
+.invite-topline { display: flex; align-items: center; gap: 7px; color: #b7bd9e; font-size: 8px; font-weight: 700; letter-spacing: 1.2px; }
+.invite-spark { color: var(--lime); font-size: 13px; }
+.private-badge { margin-left: auto; padding: 5px 6px; display: flex; align-items: center; gap: 5px; border: 1px solid #41433a; border-radius: 3px; color: #a9aa9f; font-size: 7px; letter-spacing: .6px; }
+.private-badge i { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+.invite-card h2 { margin: 20px 0 7px; font: 600 24px/1.05 "Space Grotesk"; letter-spacing: -.8px; }
+.invite-card > p { max-width: 235px; margin-bottom: 14px; color: #9c9e92; font-size: 10px; line-height: 1.55; }
+.invite-link { min-width: 0; height: 34px; padding-left: 10px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #383a32; border-radius: 4px; background: #141511; color: #c5c6bb; font-size: 9px; }
+.invite-link > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.invite-link button { width: 33px; height: 32px; display: grid; place-items: center; flex: none; border: 0; border-left: 1px solid #383a32; background: transparent; color: #a5a79a; cursor: pointer; }
+.invite-link button:hover { color: var(--lime); }
+.invite-link svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.share-button { width: 100%; height: 34px; margin-top: 8px; padding: 0 11px; display: flex; justify-content: space-between; align-items: center; border: 0; border-radius: 4px; background: var(--lime); color: #1a1e10; font-size: 10px; font-weight: 700; cursor: pointer; }
+.share-button:hover { background: #e1ff89; }
+.invite-foot { margin-top: 11px; display: flex; align-items: center; gap: 5px; color: #85877a; font-size: 8px; }
+.lock-icon { font-size: 12px; color: #a5a790; transform: rotate(180deg); }
+.audience-card { margin-top: 14px; padding: 16px 15px 0; border: 1px solid #2e2f2a; border-radius: 7px; background: #171815; }
+.audience-heading { display: flex; justify-content: space-between; align-items: start; }
+.audience-heading h2 { font-size: 13px; }
+.audience-heading h2 span { display: inline-grid; min-width: 17px; height: 17px; margin-left: 3px; padding: 0 4px; place-items: center; border-radius: 4px; background: #272921; color: #bacb87; font: 600 9px "DM Sans"; vertical-align: 1px; }
+.audience-heading p { font-size: 9px; }
+.more-button { margin: -5px -5px 0 0; font-size: 20px; letter-spacing: 1px; }
+.viewer-list { padding: 13px 0 11px; }
+.viewer-row { display: flex; align-items: center; gap: 9px; }
+.viewer-name { display: flex; flex-direction: column; gap: 2px; }
+.viewer-name strong { color: #d9dad1; font-size: 10px; font-weight: 600; }
+.viewer-name small { color: #82847b; font-size: 9px; }
+.viewer-presence { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--lime); }
+.chat-divider { height: 35px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #2c2d28; color: #a4a69a; font-size: 8px; font-weight: 700; letter-spacing: .8px; }
+.chat-lock { color: #85867e; font-size: 8px; font-weight: 400; letter-spacing: 0; }
+.chat-messages { min-height: 135px; max-height: 205px; overflow-y: auto; padding: 5px 0 10px; }
+.chat-welcome { min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #9b9d92; text-align: center; }
+.welcome-star { color: var(--lime); font-size: 19px; }
+.chat-welcome strong { color: #c4c6ba; font-size: 10px; font-weight: 600; }
+.chat-welcome span:last-child { max-width: 190px; font-size: 9px; line-height: 1.5; }
+.chat-message { display: flex; gap: 8px; margin: 8px 0; }
+.chat-message .avatar { width: 23px; height: 23px; font-size: 9px; }
+.chat-message-body { min-width: 0; padding-top: 1px; }
+.chat-message-body strong { margin-right: 5px; color: #d2d3cb; font-size: 9px; }
+.chat-message-body time { color: #777970; font-size: 8px; }
+.chat-message-body p { margin: 3px 0 0; overflow-wrap: anywhere; color: #a8aaa0; font-size: 9px; line-height: 1.45; }
+.chat-form { height: 34px; display: flex; align-items: center; border: 1px solid #353630; border-radius: 4px; background: #121310; }
+.chat-form:focus-within { border-color: #677a3d; }
+.chat-form input { width: 100%; min-width: 0; height: 100%; padding: 0 9px; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 9px; }
+.chat-form input::placeholder { color: #74766e; }
+.chat-form button { width: 30px; height: 30px; display: grid; place-items: center; flex: none; border: 0; background: transparent; color: var(--lime); cursor: pointer; }
+.chat-form button:disabled { color: #56584f; cursor: default; }
+.chat-form svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.chat-footnote { margin: 9px 0 12px; color: #74766e; font-size: 8px; text-align: center; }
+.side-footer { margin-top: 14px; display: flex; justify-content: space-between; color: #6e7068; font-size: 8px; }
+.side-footer span:last-child { letter-spacing: 1px; font-size: 7px; }
+.side-footer span:last-child span { color: var(--lime); }
+
+.toast { position: fixed; z-index: 10; bottom: 25px; left: 50%; max-width: min(90vw, 420px); padding: 10px 14px; transform: translate(-50%, 14px); border: 1px solid #43453a; border-radius: 5px; background: #25271f; color: #eceddf; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 6px 25px #0006; }
+.toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+.confirm-dialog { width: min(390px, calc(100vw - 32px)); padding: 25px; border: 1px solid #44453d; border-radius: 8px; background: #1b1c18; color: var(--text); box-shadow: 0 20px 100px #000a; }
+.confirm-dialog::backdrop { background: #000a; backdrop-filter: blur(3px); }
+.confirm-dialog form { display: flex; flex-direction: column; align-items: flex-start; }
+.dialog-icon { width: 32px; height: 32px; display: grid; place-items: center; margin-bottom: 14px; border: 1px solid #613b36; border-radius: 50%; color: var(--coral); }
+.dialog-icon i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.confirm-dialog h2 { margin: 0 0 7px; font: 600 19px "Space Grotesk"; }
+.confirm-dialog p { margin: 0; color: #a0a197; font-size: 11px; line-height: 1.55; }
+.dialog-actions { width: 100%; display: flex; justify-content: flex-end; gap: 8px; margin-top: 21px; }
+.dialog-actions button { min-height: 34px; padding: 0 11px; border: 1px solid #44453e; border-radius: 4px; background: transparent; color: #d5d6cd; font-size: 10px; cursor: pointer; }
+.dialog-actions .dialog-confirm { border-color: #f3786d; background: #f3786d; color: #25110f; font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+
+@keyframes pulse { 50% { box-shadow: 0 0 2px #ff746866; opacity: .65; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (min-width: 1500px) { .workspace { padding-top: 55px; } }
+@media (max-width: 900px) {
+  .workspace { width: min(720px, 92%); grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 30px; }
+  .right-column { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+  .invite-card, .audience-card { margin-top: 0; }
+  .side-footer { grid-column: 1 / -1; }
+}
+@media (max-width: 570px) {
+  .topbar { height: 58px; padding: 0 17px; }
+  .brand { font-size: 18px; }
+  .brand-mark { width: 26px; height: 26px; }
+  .topbar-center { margin-left: 0; font-size: 10px; }
+  .profile-name, .profile-button > svg { display: none; }
+  .profile-button .avatar { width: 28px; height: 28px; }
+  .workspace { width: 100%; padding: 25px 15px 25px; gap: 23px; }
+  .page-heading { margin-bottom: 17px; }
+  .eyebrow { margin-bottom: 8px; font-size: 8px; }
+  h1 { font-size: 26px; }
+  .heading-copy { max-width: 270px; font-size: 11px; line-height: 1.5; }
+  .live-pill { min-width: auto; padding: 6px 7px; font-size: 8px; }
+  .preview-stage { aspect-ratio: 4 / 3; min-height: 235px; }
+  .scene-title strong { font-size: 34px; }
+  .preview-toolbar { height: 37px; }
+  .preview-footer { height: 32px; padding: 0 10px; font-size: 8px; }
+  .preview-hint { display: none; }
+  .control-section { margin-top: 23px; }
+  .source-grid { grid-template-columns: 1fr; gap: 7px; }
+  .source-card { min-height: 57px; padding: 8px 10px; }
+  .source-icon { width: 31px; height: 31px; }
+  .studio-actions { align-items: stretch; flex-direction: column; gap: 11px; }
+  .go-live-button { width: 100%; justify-content: center; }
+  .go-live-button kbd { margin-left: auto; }
+  .audience-note { padding: 0 2px; }
+  .right-column { display: flex; flex-direction: column; gap: 11px; }
+  .invite-card, .audience-card { width: 100%; }
+  .invite-card { padding: 16px; }
+  .invite-card h2 { margin-top: 17px; }
+  .audience-card { padding: 15px 14px 0; }
+  .chat-messages { min-height: 115px; }
+  .side-footer { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Sidecast home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M7 10.5 16 5l9 5.5v11L16 27l-9-5.5v-11Z" stroke="currentColor" stroke-width="2.4" />
+              <path d="m13 11 8 5-8 5V11Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span>sidecast</span>
+        </a>
+        <div class="topbar-center">
+          <span class="studio-dot"></span>
+          <span id="topbar-status">Your studio</span>
+        </div>
+        <button class="profile-button" type="button" aria-label="Profile">
+          <span class="avatar avatar-you">Y</span>
+          <span class="profile-name">Your channel</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+        </button>
+      </header>
+
+      <main class="workspace">
+        <section class="studio-column" aria-label="Streaming studio">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR CREATOR STUDIO</p>
+              <h1 id="page-title">Ready when you are.</h1>
+              <p class="heading-copy" id="page-subtitle">Bring your game, your people, and your point of view together.</p>
+            </div>
+            <div class="live-pill" id="live-pill"><span></span><span id="live-pill-label">OFFLINE</span></div>
+          </div>
+
+          <section class="preview-card" aria-label="Stream preview">
+            <div class="preview-toolbar">
+              <div class="preview-label">
+                <span class="preview-indicator"></span>
+                <span id="preview-label">STUDIO PREVIEW</span>
+              </div>
+              <div class="preview-actions">
+                <button class="icon-button" id="fullscreen-button" type="button" aria-label="Toggle preview size" title="Toggle preview size">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></svg>
+                </button>
+                <button class="icon-button" id="preview-menu-button" type="button" aria-label="Preview options" title="Preview options">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="preview-stage" id="preview-stage">
+              <div class="scene-art" aria-hidden="true">
+                <div class="scene-sun"></div>
+                <div class="scene-ridge ridge-back"></div>
+                <div class="scene-ridge ridge-front"></div>
+                <div class="scene-grid"></div>
+                <div class="game-ui game-ui-top"><span class="game-mini-mark">S</span><span>WORLD 01&nbsp; / &nbsp;THE OVERGROWN</span><span class="game-health"><i></i><i></i><i></i><i></i><i></i></span></div>
+                <div class="game-title"><span>THE LAST</span><strong>WILDLANDS</strong><small>PRESS ANY KEY TO BEGIN</small></div>
+                <div class="game-ui game-ui-bottom"><span>◉&nbsp; 00:14:32</span><span>EXPLORER&nbsp; 04</span></div>
+              </div>
+              <video class="camera-video" id="camera-video" autoplay muted playsinline hidden></video>
+              <div class="preview-overlay">
+                <div class="preview-status"><span class="status-spark"></span><span id="preview-status-text">PREVIEW</span></div>
+                <div class="preview-bottom">
+                  <div class="creator-tag"><span class="avatar avatar-small">Y</span><span><strong>Your channel</strong><small id="preview-source-label">GAME / APP PREVIEW</small></span></div>
+                  <span class="resolution-tag">1080P</span>
+                </div>
+              </div>
+              <div class="preview-empty" id="preview-empty" hidden>
+                <span class="empty-icon">
+                  <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="7" width="28" height="22" rx="4"/><path d="m14 13 9 5-9 5v-10Z" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <strong id="empty-title">Your stream starts here</strong>
+                <span id="empty-copy">Share your screen or turn on your camera to see it in the preview.</span>
+                <button class="text-button" id="empty-action" type="button">Share a screen <span>↗</span></button>
+              </div>
+              <div class="connecting-overlay" id="connecting-overlay" hidden>
+                <span class="connection-spinner"></span>
+                <strong>Looking for the streamer…</strong>
+                <span>Keep this page open. The live video will appear here when they connect.</span>
+              </div>
+            </div>
+            <div class="preview-footer">
+              <div class="preview-footer-left">
+                <span class="quality-dot"></span>
+                <span id="connection-label">Connection ready</span>
+                <span class="footer-divider"></span>
+                <span id="latency-label">Low latency</span>
+              </div>
+              <span class="preview-hint"><kbd>⌘</kbd> <kbd>↵</kbd> to go live</span>
+            </div>
+          </section>
+
+          <section class="control-section" id="creator-controls" aria-label="Stream controls">
+            <div class="section-heading">
+              <div>
+                <h2>Make it yours</h2>
+                <p>Pick what people will see and hear.</p>
+              </div>
+              <button class="reset-button" id="reset-button" type="button">Reset studio</button>
+            </div>
+            <div class="source-grid">
+              <button class="source-card" id="screen-button" type="button">
+                <span class="source-icon source-icon-screen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </span>
+                <span class="source-text"><strong>Screen or game</strong><small id="screen-status">Share a window or screen</small></span>
+                <span class="source-chevron">↗</span>
+              </button>
+              <button class="source-card" id="camera-button" type="button">
+                <span class="source-icon source-icon-camera">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3v-4Z"/></svg>
+                </span>
+                <span class="source-text"><strong>Camera</strong><small id="camera-status">Add your face to the stream</small></span>
+                <span class="source-toggle" id="camera-toggle"><i></i></span>
+              </button>
+              <button class="source-card" id="mic-button" type="button">
+                <span class="source-icon source-icon-mic">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+                </span>
+                <span class="source-text"><strong>Microphone</strong><small id="mic-status">Add your voice to the stream</small></span>
+                <span class="source-toggle" id="mic-toggle"><i></i></span>
+              </button>
+            </div>
+            <div class="compat-note" id="compat-note" hidden></div>
+            <div class="studio-actions">
+              <button class="go-live-button" id="go-live-button" type="button">
+                <span class="go-live-icon"><i></i></span>
+                <span id="go-live-label">Go live</span>
+                <kbd>⌘ ↵</kbd>
+              </button>
+              <div class="audience-note"><span class="audience-icon">◎</span><span><strong>Just you, for now</strong><small>Your stream is private until you share the link.</small></span></div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="right-column" aria-label="Stream audience and chat">
+          <section class="invite-card">
+            <div class="invite-topline"><span class="invite-spark">✳</span><span>YOUR ROOM</span><span class="private-badge"><i></i> PRIVATE</span></div>
+            <h2>Better with<br />your people.</h2>
+            <p>Send your room link to invite friends to watch along.</p>
+            <div class="invite-link">
+              <span id="invite-url">sidecast.live/your-room</span>
+              <button id="copy-link-button" type="button" aria-label="Copy invite link">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="2"/><path d="M12 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h2"/></svg>
+              </button>
+            </div>
+            <button class="share-button" id="share-button" type="button"><span>Invite friends</span><span>↗</span></button>
+            <div class="invite-foot"><span class="lock-icon">⌑</span> Only people with your link can join</div>
+          </section>
+
+          <section class="audience-card">
+            <div class="audience-heading">
+              <div><h2>In the room <span id="viewer-count">1</span></h2><p id="audience-subtitle">Your corner of the internet.</p></div>
+              <button class="more-button" type="button" aria-label="More audience options">···</button>
+            </div>
+            <div class="viewer-list" id="viewer-list">
+              <div class="viewer-row"><span class="avatar avatar-you">Y</span><span class="viewer-name"><strong>You</strong><small>Host</small></span><span class="viewer-presence"></span></div>
+            </div>
+            <div class="chat-divider"><span>ROOM CHAT</span><span class="chat-lock">⌑ Private</span></div>
+            <div class="chat-messages" id="chat-messages" aria-live="polite">
+              <div class="chat-welcome">
+                <span class="welcome-star">✳</span>
+                <strong>Make yourself at home</strong>
+                <span>Say hi, share a thought, or cheer them on.</span>
+              </div>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-input">Send a message</label>
+              <input id="chat-input" type="text" placeholder="Say something nice…" maxlength="240" autocomplete="off" />
+              <button id="send-chat-button" type="submit" aria-label="Send message" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 14-6-5 14-3-6-6-2Z"/><path d="m9 11 4-4"/></svg></button>
+            </form>
+            <p class="chat-footnote">Be kind. This is a little room, not the whole internet.</p>
+          </section>
+          <div class="side-footer"><span>Made for sharing the moment.</span><span>SIDEC<span>·</span>AST 2025</span></div>
+        </aside>
+      </main>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <dialog class="confirm-dialog" id="stop-dialog">
+        <form method="dialog">
+          <span class="dialog-icon"><i></i></span>
+          <h2>End your stream?</h2>
+          <p>Your room link will stay the same, but viewers will see that you’re offline.</p>
+          <div class="dialog-actions">
+            <button class="dialog-cancel" value="cancel">Keep streaming</button>
+            <button class="dialog-confirm" id="confirm-stop" value="stop">End stream</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+    <script>
+(() => {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+  const elements = {
+    topbarStatus: $("#topbar-status"),
+    pageTitle: $("#page-title"),
+    pageSubtitle: $("#page-subtitle"),
+    livePill: $("#live-pill"),
+    livePillLabel: $("#live-pill-label"),
+    previewLabel: $("#preview-label"),
+    previewStage: $("#preview-stage"),
+    previewStatus: $("#preview-status-text"),
+    previewStatusBadge: $(".preview-status"),
+    previewSourceLabel: $("#preview-source-label"),
+    cameraVideo: $("#camera-video"),
+    previewEmpty: $("#preview-empty"),
+    emptyTitle: $("#empty-title"),
+    emptyCopy: $("#empty-copy"),
+    emptyAction: $("#empty-action"),
+    connectingOverlay: $("#connecting-overlay"),
+    connectionLabel: $("#connection-label"),
+    screenButton: $("#screen-button"),
+    screenStatus: $("#screen-status"),
+    cameraButton: $("#camera-button"),
+    cameraStatus: $("#camera-status"),
+    cameraToggle: $("#camera-toggle"),
+    micButton: $("#mic-button"),
+    micStatus: $("#mic-status"),
+    micToggle: $("#mic-toggle"),
+    compatNote: $("#compat-note"),
+    creatorControls: $("#creator-controls"),
+    goLiveButton: $("#go-live-button"),
+    goLiveLabel: $("#go-live-label"),
+    inviteCard: $(".invite-card"),
+    inviteUrl: $("#invite-url"),
+    copyLinkButton: $("#copy-link-button"),
+    shareButton: $("#share-button"),
+    viewerCount: $("#viewer-count"),
+    audienceSubtitle: $("#audience-subtitle"),
+    viewerList: $("#viewer-list"),
+    chatForm: $("#chat-form"),
+    chatInput: $("#chat-input"),
+    sendChatButton: $("#send-chat-button"),
+    chatMessages: $("#chat-messages"),
+    toast: $("#toast"),
+    stopDialog: $("#stop-dialog"),
+    confirmStop: $("#confirm-stop"),
+  };
+
+  const state = {
+    isLive: false,
+    isViewer: false,
+    isJoined: false,
+    micStream: null,
+    cameraStream: null,
+    screenStream: null,
+    roomId: "",
+    toastTimer: 0,
+  };
+
+  function makeRoomId() {
+    if (window.crypto?.getRandomValues) {
+      const bytes = new Uint8Array(4);
+      window.crypto.getRandomValues(bytes);
+      return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+    return Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+  }
+
+  function inviteUrl() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("room", state.roomId);
+    url.hash = "";
+    return url.toString();
+  }
+
+  function updateInviteUrl() {
+    const url = inviteUrl();
+    elements.inviteUrl.textContent = url.replace(/^https?:\/\//, "");
+    elements.inviteUrl.title = url;
+  }
+
+  function showToast(message) {
+    window.clearTimeout(state.toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    state.toastTimer = window.setTimeout(() => {
+      elements.toast.classList.remove("is-visible");
+    }, 2900);
+  }
+
+  function showCompatibilityNote(message) {
+    elements.compatNote.textContent = message;
+    elements.compatNote.hidden = false;
+  }
+
+  function hideCompatibilityNote() {
+    elements.compatNote.textContent = "";
+    elements.compatNote.hidden = true;
+  }
+
+  function isSecureMediaContext() {
+    return window.isSecureContext || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  }
+
+  function mediaDevices() {
+    if (!isSecureMediaContext()) {
+      showCompatibilityNote("Camera and microphone access requires a secure connection (HTTPS) or localhost. Open this page from a secure site to use your devices.");
+      return null;
+    }
+    if (!navigator.mediaDevices) {
+      showCompatibilityNote("This browser does not expose media capture. Try the latest version of Safari, Chrome, or Firefox.");
+      return null;
+    }
+    hideCompatibilityNote();
+    return navigator.mediaDevices;
+  }
+
+  function tracks(stream, kind) {
+    return kind === "audio" ? stream.getAudioTracks() : stream.getVideoTracks();
+  }
+
+  function setVideoPreview(stream) {
+    if (stream) {
+      elements.cameraVideo.srcObject = stream;
+      elements.cameraVideo.hidden = false;
+      elements.previewEmpty.hidden = true;
+      elements.previewStatusBadge.hidden = false;
+    } else {
+      elements.cameraVideo.pause();
+      elements.cameraVideo.srcObject = null;
+      elements.cameraVideo.hidden = true;
+      if (!state.isViewer) elements.previewEmpty.hidden = true;
+      elements.previewStatusBadge.hidden = state.isViewer && !state.isJoined;
+    }
+  }
+
+  function currentVideoStream() {
+    if (state.screenStream?.active) return state.screenStream;
+    if (state.cameraStream?.active) return state.cameraStream;
+    return null;
+  }
+
+  function refreshPreview() {
+    const stream = currentVideoStream();
+    if (stream) {
+      setVideoPreview(stream);
+      const isScreen = stream === state.screenStream;
+      elements.previewSourceLabel.textContent = isScreen ? "SCREEN / GAME CAPTURE" : "CAMERA PREVIEW";
+      elements.previewLabel.textContent = isScreen ? "SCREEN SHARE PREVIEW" : "CAMERA PREVIEW";
+      elements.connectionLabel.textContent = "Device preview active";
+    } else if (state.isViewer && state.isJoined) {
+      setVideoPreview(null);
+      elements.previewLabel.textContent = "ROOM PREVIEW";
+      elements.previewStatusBadge.hidden = true;
+      elements.previewEmpty.hidden = true;
+      elements.connectingOverlay.hidden = false;
+      elements.connectionLabel.textContent = "Waiting for broadcaster";
+    } else if (state.isViewer) {
+      elements.previewEmpty.hidden = true;
+      elements.connectingOverlay.hidden = false;
+      elements.previewStatusBadge.hidden = true;
+    } else {
+      setVideoPreview(null);
+      elements.previewLabel.textContent = "STUDIO PREVIEW";
+      elements.previewEmpty.hidden = false;
+      elements.connectionLabel.textContent = "Connection ready";
+    }
+
+    if (state.isLive) {
+      elements.previewStatus.textContent = "LIVE";
+      elements.previewStatusBadge.classList.add("live-status");
+    } else {
+      elements.previewStatus.textContent = "PREVIEW";
+      elements.previewStatusBadge.classList.remove("live-status");
+    }
+  }
+
+  function setToggle(toggle, enabled) {
+    toggle.classList.toggle("is-on", enabled);
+  }
+
+  function updateSourceControls() {
+    const cameraOn = Boolean(state.cameraStream?.active);
+    const micOn = Boolean(state.micStream?.active && tracks(state.micStream, "audio").some((track) => track.enabled));
+    const screenOn = Boolean(state.screenStream?.active);
+
+    elements.cameraButton.classList.toggle("is-active", cameraOn);
+    elements.cameraStatus.textContent = cameraOn ? "Camera is on" : "Add your face to the stream";
+    setToggle(elements.cameraToggle, cameraOn);
+
+    elements.micButton.classList.toggle("is-active", micOn);
+    elements.micStatus.textContent = micOn ? "Microphone is on" : "Add your voice to the stream";
+    setToggle(elements.micToggle, micOn);
+
+    elements.screenButton.classList.toggle("is-active", screenOn);
+    elements.screenStatus.textContent = screenOn ? "Sharing your screen" : "Share a window or screen";
+    elements.screenButton.setAttribute("aria-pressed", String(screenOn));
+    elements.cameraButton.setAttribute("aria-pressed", String(cameraOn));
+    elements.micButton.setAttribute("aria-pressed", String(micOn));
+  }
+
+  async function toggleCamera() {
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach((track) => track.stop());
+      state.cameraStream = null;
+      updateSourceControls();
+      refreshPreview();
+      return;
+    }
+
+    const devices = mediaDevices();
+    if (!devices?.getUserMedia) {
+      if (devices) showCompatibilityNote("Camera capture is not supported by this browser.");
+      return;
+    }
+
+    try {
+      state.cameraStream = await devices.getUserMedia({ video: true, audio: false });
+      state.cameraStream.getVideoTracks().forEach((track) => {
+        track.addEventListener("ended", () => {
+          state.cameraStream = null;
+          updateSourceControls();
+          refreshPreview();
+        }, { once: true });
+      });
+      hideCompatibilityNote();
+      updateSourceControls();
+      refreshPreview();
+    } catch (error) {
+      showToast(error.name === "NotAllowedError" ? "Camera access was denied. Allow camera access in your browser settings." : "Could not start the camera. Check that it is connected and not in use.");
+    }
+  }
+
+  async function toggleMicrophone() {
+    if (state.micStream) {
+      state.micStream.getTracks().forEach((track) => track.stop());
+      state.micStream = null;
+      updateSourceControls();
+      return;
+    }
+
+    const devices = mediaDevices();
+    if (!devices?.getUserMedia) {
+      if (devices) showCompatibilityNote("Microphone capture is not supported by this browser.");
+      return;
+    }
+
+    try {
+      state.micStream = await devices.getUserMedia({ audio: true, video: false });
+      hideCompatibilityNote();
+      updateSourceControls();
+    } catch (error) {
+      showToast(error.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access in your browser settings." : "Could not start the microphone. Check that it is connected and not in use.");
+    }
+  }
+
+  async function toggleScreenShare() {
+    if (state.screenStream) {
+      state.screenStream.getTracks().forEach((track) => track.stop());
+      state.screenStream = null;
+      updateSourceControls();
+      refreshPreview();
+      return;
+    }
+
+    const devices = mediaDevices();
+    if (!devices) return;
+    if (!devices.getDisplayMedia) {
+      showCompatibilityNote(/iPad|iPhone|iPod/i.test(navigator.userAgent)
+        ? "Screen capture is not available in this browser on iPhone or iPad. You can still use the camera and microphone; screen sharing needs a supported browser or native app."
+        : "Screen capture is not supported by this browser. Try a current desktop version of Chrome, Edge, or Firefox.");
+      return;
+    }
+
+    try {
+      state.screenStream = await devices.getDisplayMedia({ video: true, audio: true });
+      state.screenStream.getTracks().forEach((track) => {
+        track.addEventListener("ended", () => {
+          state.screenStream = null;
+          updateSourceControls();
+          refreshPreview();
+        }, { once: true });
+      });
+      hideCompatibilityNote();
+      updateSourceControls();
+      refreshPreview();
+    } catch (error) {
+      if (error.name === "NotAllowedError" || error.name === "AbortError") {
+        showToast("Screen sharing was cancelled.");
+      } else {
+        showToast("Could not share the screen. Check your browser permissions and try again.");
+      }
+    }
+  }
+
+  function setLive(isLive) {
+    state.isLive = isLive;
+    elements.livePill.classList.toggle("is-live", isLive);
+    elements.livePillLabel.textContent = isLive ? "LIVE" : "OFFLINE";
+    elements.goLiveButton.classList.toggle("is-live", isLive);
+    elements.goLiveLabel.textContent = isLive ? "End stream" : "Go live";
+    elements.topbarStatus.textContent = isLive ? "You're live" : (state.isViewer ? "Watching a room" : "Your studio");
+    elements.audienceSubtitle.textContent = isLive ? "Your room is open. Invite your people." : "Your corner of the internet.";
+    refreshPreview();
+  }
+
+  async function startStream() {
+    setLive(true);
+    showToast("You're live in this studio. Share the room link to invite viewers.");
+    if (!state.screenStream && !state.cameraStream) {
+      showCompatibilityNote("Your live status is local to this browser. Choose a camera or screen source for a preview. Cross-device video needs a streaming service.");
+    }
+  }
+
+  function stopStream() {
+    setLive(false);
+    showToast("Your local studio is offline.");
+  }
+
+  async function copyInviteLink() {
+    const url = inviteUrl();
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText(url);
+      showToast("Invite link copied.");
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.append(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      showToast(copied ? "Invite link copied." : "Copy this link from the invite box.");
+    }
+  }
+
+  async function shareInvite() {
+    const url = inviteUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Join my Sidecast room", text: "Come watch with me.", url });
+      } catch (error) {
+        if (error.name !== "AbortError") showToast("Could not open the share sheet. Try copying the link instead.");
+      }
+    } else {
+      await copyInviteLink();
+    }
+  }
+
+  function addChatMessage(message) {
+    const welcome = elements.chatMessages.querySelector(".chat-welcome");
+    if (welcome) welcome.remove();
+
+    const row = document.createElement("div");
+    row.className = "chat-message";
+    const avatar = document.createElement("span");
+    avatar.className = `avatar ${state.isViewer ? "avatar-guest" : "avatar-you"}`;
+    avatar.textContent = state.isViewer ? "G" : "Y";
+    const body = document.createElement("div");
+    body.className = "chat-message-body";
+    const author = document.createElement("strong");
+    author.textContent = state.isViewer ? "Guest" : "You";
+    const time = document.createElement("time");
+    time.dateTime = new Date().toISOString();
+    time.textContent = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
+    const text = document.createElement("p");
+    text.textContent = message;
+    body.append(author, time, text);
+    row.append(avatar, body);
+    elements.chatMessages.append(row);
+    elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+  }
+
+  function joinRoom() {
+    state.isJoined = true;
+    elements.pageTitle.textContent = "You’re in the room.";
+    elements.pageSubtitle.textContent = "This demo link opens the room page. Live video and shared chat need a streaming service.";
+    elements.topbarStatus.textContent = "Watching a room";
+    elements.inviteCard.hidden = true;
+    elements.creatorControls.hidden = true;
+    elements.livePillLabel.textContent = "ROOM";
+    elements.livePill.classList.add("is-live");
+    elements.previewEmpty.hidden = true;
+    elements.connectingOverlay.hidden = false;
+    elements.connectingOverlay.querySelector("strong").textContent = "Waiting for the streamer…";
+    elements.connectingOverlay.querySelector("span:last-of-type").textContent = "This page is ready, but this standalone demo does not relay video between devices.";
+    elements.previewLabel.textContent = "ROOM PREVIEW";
+    elements.viewerCount.textContent = "1";
+    elements.audienceSubtitle.textContent = "You’re viewing a shared room.";
+    const hostName = elements.viewerList.querySelector(".viewer-name strong");
+    const hostRole = elements.viewerList.querySelector(".viewer-name small");
+    if (hostName) hostName.textContent = "Streamer";
+    if (hostRole) hostRole.textContent = "Host";
+    addGuestToViewerList();
+    showToast("You joined the room page. Live playback needs a streaming service.");
+  }
+
+  function addGuestToViewerList() {
+    if (elements.viewerList.querySelector(".guest-viewer")) return;
+    const row = document.createElement("div");
+    row.className = "viewer-row guest-viewer";
+    row.innerHTML = '<span class="avatar avatar-guest">G</span><span class="viewer-name"><strong>Guest</strong><small>In this browser</small></span><span class="viewer-presence"></span>';
+    elements.viewerList.append(row);
+    elements.viewerCount.textContent = "2";
+  }
+
+  function resetStudio() {
+    [state.micStream, state.cameraStream, state.screenStream].forEach((stream) => {
+      stream?.getTracks().forEach((track) => track.stop());
+    });
+    state.micStream = null;
+    state.cameraStream = null;
+    state.screenStream = null;
+    setLive(false);
+    updateSourceControls();
+    hideCompatibilityNote();
+    elements.viewerList.querySelector(".guest-viewer")?.remove();
+    elements.viewerCount.textContent = "1";
+    showToast("Studio reset.");
+  }
+
+  function installActions() {
+    elements.screenButton.addEventListener("click", toggleScreenShare);
+    elements.cameraButton.addEventListener("click", toggleCamera);
+    elements.micButton.addEventListener("click", toggleMicrophone);
+    elements.emptyAction.addEventListener("click", toggleScreenShare);
+    elements.copyLinkButton.addEventListener("click", copyInviteLink);
+    elements.shareButton.addEventListener("click", shareInvite);
+    $("#reset-button").addEventListener("click", resetStudio);
+    $("#fullscreen-button").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) await elements.previewStage.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch {
+        showToast("Full screen is not available in this browser.");
+      }
+    });
+    $("#preview-menu-button").addEventListener("click", () => showToast("Preview settings are not available in this demo."));
+
+    elements.goLiveButton.addEventListener("click", () => {
+      if (!state.isLive) {
+        startStream();
+      } else if (typeof elements.stopDialog.showModal === "function") {
+        elements.stopDialog.showModal();
+      } else if (window.confirm("End your stream?")) {
+        stopStream();
+      }
+    });
+    elements.confirmStop.addEventListener("click", (event) => {
+      event.preventDefault();
+      elements.stopDialog.close("stop");
+      stopStream();
+    });
+    elements.stopDialog.addEventListener("click", (event) => {
+      if (event.target === elements.stopDialog) elements.stopDialog.close("cancel");
+    });
+
+    elements.chatInput.addEventListener("input", () => {
+      elements.sendChatButton.disabled = elements.chatInput.value.trim().length === 0;
+    });
+    elements.chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const message = elements.chatInput.value.trim();
+      if (!message) return;
+      addChatMessage(message);
+      elements.chatInput.value = "";
+      elements.sendChatButton.disabled = true;
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !state.isViewer) {
+        event.preventDefault();
+        if (!state.isLive) startStream();
+        else elements.stopDialog.showModal?.();
+      }
+      if (event.key === "Escape" && elements.stopDialog.open) elements.stopDialog.close("cancel");
+    });
+    window.addEventListener("pagehide", () => {
+      [state.micStream, state.cameraStream, state.screenStream].forEach((stream) => {
+        stream?.getTracks().forEach((track) => track.stop());
+      });
+    });
+  }
+
+  function init() {
+    const params = new URLSearchParams(window.location.search);
+    const requestedRoom = params.get("room");
+    state.roomId = requestedRoom || localStorage.getItem("sidecast-room-id") || makeRoomId();
+    if (!requestedRoom) {
+      try {
+        localStorage.setItem("sidecast-room-id", state.roomId);
+      } catch {
+        // The link remains usable for this page session if storage is unavailable.
+      }
+    }
+
+    updateInviteUrl();
+    updateSourceControls();
+    installActions();
+
+    if (requestedRoom) {
+      state.isViewer = true;
+      elements.creatorControls.hidden = true;
+      elements.inviteCard.hidden = true;
+      elements.livePillLabel.textContent = "ROOM";
+      elements.pageTitle.textContent = "You’re invited.";
+      elements.pageSubtitle.textContent = "Join the room and watch along.";
+      elements.topbarStatus.textContent = "Room invitation";
+      elements.previewEmpty.hidden = true;
+      elements.connectingOverlay.hidden = false;
+      elements.connectingOverlay.querySelector("strong").textContent = "Ready to join?";
+      elements.connectingOverlay.querySelector("span:last-child").textContent = "Join the room page. The live video feed needs a streaming service.";
+      const button = document.createElement("button");
+      button.className = "text-button";
+      button.type = "button";
+      button.textContent = "Join room";
+      button.addEventListener("click", joinRoom, { once: true });
+      elements.connectingOverlay.append(button);
+      elements.viewerCount.textContent = "1";
+      elements.audienceSubtitle.textContent = "Join the room to watch along.";
+    } else {
+      elements.viewerCount.textContent = "1";
+    }
+    refreshPreview();
+  }
+
+  init();
+})();
+
+    </script>
+  </body>
+</html>
